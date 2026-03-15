@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QUANTMIND · AI 智能投資決策系統</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060e18;--panel:rgba(0,180,255,0.04);
+  --border:rgba(0,180,255,0.13);--border-hi:rgba(0,180,255,0.45);
+  --cyan:#00b8ff;--cyan2:#00ffd0;--gold:#f5c842;
+  --red:#ff3f5e;--green:#00f087;
+  --text:#bcd8ef;--dim:#4a7a9a;
+  --glow:0 0 18px rgba(0,180,255,0.28);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,180,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,180,255,0.025) 1px,transparent 1px);background-size:44px 44px;pointer-events:none;z-index:0;}
+body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 50% -10%,rgba(0,100,255,0.07) 0%,transparent 55%);pointer-events:none;z-index:0;}
+
+/* HEADER */
+header{position:sticky;top:0;z-index:100;padding:16px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:rgba(6,14,24,0.96);backdrop-filter:blur(16px);}
+.logo{display:flex;align-items:center;gap:12px;}
+.logo-mark{width:40px;height:40px;border:2px solid var(--cyan);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:12px;color:var(--cyan);animation:glowpulse 2.5s ease-in-out infinite;}
+@keyframes glowpulse{0%,100%{box-shadow:0 0 8px rgba(0,180,255,0.3);}50%{box-shadow:0 0 22px rgba(0,180,255,0.65);}}
+.logo h1{font-family:'Orbitron',monospace;font-size:16px;font-weight:700;color:var(--cyan);letter-spacing:2px;}
+.logo p{font-size:9px;color:var(--dim);letter-spacing:4px;text-transform:uppercase;margin-top:2px;}
+.hdr-right{display:flex;align-items:center;gap:12px;}
+.hbadge{font-size:10px;padding:4px 10px;border-radius:20px;font-family:'Share Tech Mono',monospace;transition:all 0.3s;}
+.hbadge.on{border:1px solid rgba(0,240,135,0.45);color:var(--green);background:rgba(0,240,135,0.08);}
+.hbadge.off{border:1px solid rgba(255,63,94,0.4);color:var(--red);background:rgba(255,63,94,0.08);}
+.live{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--green);}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 7px var(--green);animation:blink 1.5s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.15;}}
+
+/* TABS */
+.tabs{display:flex;border-bottom:1px solid var(--border);background:rgba(6,14,24,0.9);position:sticky;top:73px;z-index:90;padding:0 28px;}
+.tab{padding:12px 20px;font-size:12px;font-family:'Orbitron',monospace;letter-spacing:2px;color:var(--dim);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;text-transform:uppercase;}
+.tab.active{color:var(--cyan);border-bottom-color:var(--cyan);}
+.tab:hover{color:var(--text);}
+
+/* MAIN */
+main{position:relative;z-index:5;padding:24px 28px;max-width:1400px;margin:0 auto;}
+.page{display:none;}.page.active{display:block;}
+.sec-title{font-family:'Orbitron',monospace;font-size:10px;letter-spacing:4px;color:var(--cyan);text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+.sec-title::before{content:'';width:3px;height:13px;background:var(--cyan);box-shadow:0 0 7px var(--cyan);}
+.sec-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border-hi),transparent);}
+
+/* BUTTONS */
+.btn{padding:12px 20px;border-radius:8px;cursor:pointer;font-family:'Orbitron',monospace;font-size:10px;letter-spacing:2px;transition:all 0.25s;border:1px solid;white-space:nowrap;}
+.btn-cyan{border-color:var(--cyan);color:var(--cyan);background:rgba(0,180,255,0.1);}
+.btn-cyan:hover{background:rgba(0,180,255,0.22);box-shadow:var(--glow);}
+.btn-red{border-color:var(--red);color:var(--red);background:rgba(255,63,94,0.08);}
+.btn-red:hover{background:rgba(255,63,94,0.18);}
+.btn-green{border-color:var(--green);color:var(--green);background:rgba(0,240,135,0.08);}
+.btn-green:hover{background:rgba(0,240,135,0.18);}
+.btn:disabled{opacity:0.4;cursor:not-allowed;}
+
+/* SECURITY */
+.api-panel{background:rgba(66,133,244,0.05);border:1px solid rgba(66,133,244,0.25);border-radius:12px;padding:20px;margin-bottom:20px;}
+.ap-top{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.ap-top h3{font-size:13px;font-weight:700;color:#7ab4ff;}
+.gbadge{font-size:10px;padding:3px 9px;border-radius:20px;border:1px solid rgba(66,133,244,0.4);color:#7ab4ff;background:rgba(66,133,244,0.1);font-family:'Share Tech Mono',monospace;}
+.ftag{font-size:10px;padding:2px 8px;border-radius:10px;border:1px solid rgba(0,240,135,0.4);color:var(--green);background:rgba(0,240,135,0.08);}
+.model-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+.mbtn{font-size:10px;padding:5px 12px;border-radius:20px;cursor:pointer;border:1px solid var(--border);color:var(--dim);background:transparent;transition:all 0.2s;font-family:'Share Tech Mono',monospace;}
+.mbtn.active{border-color:#7ab4ff;color:#7ab4ff;background:rgba(66,133,244,0.12);}
+.key-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.key-row input{flex:1;min-width:200px;background:rgba(0,0,0,0.4);border:1px solid var(--border);border-radius:6px;padding:10px 14px;color:var(--text);font-family:'Share Tech Mono',monospace;font-size:13px;outline:none;transition:border-color 0.2s;}
+.key-row input:focus{border-color:#7ab4ff;}
+.btn-sm{padding:9px 14px;border-radius:6px;cursor:pointer;font-family:'Orbitron',monospace;font-size:10px;letter-spacing:1px;transition:all 0.2s;white-space:nowrap;border:1px solid;}
+.btn-sm-blue{border-color:rgba(66,133,244,0.6);color:#7ab4ff;background:rgba(66,133,244,0.1);}
+.btn-sm-blue:hover{background:rgba(66,133,244,0.22);}
+.btn-sm-red{border-color:rgba(255,63,94,0.4);color:var(--red);background:rgba(255,63,94,0.08);}
+.btn-sm-red:hover{background:rgba(255,63,94,0.2);}
+.key-masked{font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--gold);flex:1;}
+.reveal-btn{font-size:10px;padding:5px 10px;border-radius:4px;border:1px solid rgba(245,200,66,0.4);color:var(--gold);background:rgba(245,200,66,0.08);cursor:pointer;}
+.sec-warn{display:none;margin-top:10px;padding:11px 14px;border-radius:7px;border:1px solid rgba(255,63,94,0.35);background:rgba(255,63,94,0.07);font-size:11px;color:#ffaaaa;line-height:1.75;gap:9px;align-items:flex-start;}
+.sec-warn.show{display:flex;}
+.sec-status{margin-top:9px;display:flex;align-items:center;gap:7px;padding:7px 11px;border-radius:6px;font-size:10px;font-family:'Share Tech Mono',monospace;background:rgba(255,63,94,0.06);border:1px solid rgba(255,63,94,0.2);color:#ffaaaa;}
+.sdot2{width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:0 0 5px var(--red);animation:blink 1s infinite;flex-shrink:0;}
+.ap-note{font-size:11px;color:var(--dim);margin-top:10px;line-height:1.75;}
+.ap-note a{color:#7ab4ff;text-decoration:none;}
+
+/* STOCK SEARCH */
+.search-bar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+.search-bar input{flex:1;min-width:160px;background:rgba(0,0,0,0.45);border:1px solid var(--border);border-radius:8px;padding:12px 16px;color:var(--text);font-family:'Share Tech Mono',monospace;font-size:14px;outline:none;transition:border-color 0.2s;}
+.search-bar input:focus{border-color:var(--cyan);box-shadow:0 0 12px rgba(0,180,255,0.18);}
+
+/* STOCK CARD */
+.stock-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;display:none;animation:fadeUp 0.4s ease;}
+.stock-card.show{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.stock-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px;}
+.s-price{font-family:'Share Tech Mono',monospace;font-size:32px;font-weight:700;}
+.s-price.up{color:var(--red);}.s-price.dn{color:var(--green);}
+.s-change{font-family:'Share Tech Mono',monospace;font-size:13px;margin-top:3px;}
+.s-change.up{color:var(--red);}.s-change.dn{color:var(--green);}
+.stock-metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;}
+.sm{background:rgba(0,0,0,0.3);border-radius:7px;padding:10px 12px;border:1px solid rgba(255,255,255,0.05);}
+.sm-lbl{font-size:9px;color:var(--dim);letter-spacing:1px;margin-bottom:4px;text-transform:uppercase;}
+.sm-val{font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--text);}
+.sm-val.up{color:var(--red);}.sm-val.dn{color:var(--green);}.sm-val.warn{color:var(--gold);}
+.data-src{font-size:10px;color:var(--dim);margin-top:10px;font-family:'Share Tech Mono',monospace;}
+
+/* NOTICE BOX - local file warning */
+.local-notice{display:none;padding:12px 16px;border-radius:8px;border:1px solid rgba(245,200,66,0.4);background:rgba(245,200,66,0.07);font-size:11px;color:var(--gold);margin-bottom:16px;line-height:1.7;}
+.local-notice.show{display:block;}
+
+/* INTEL PANEL */
+.intel-panel{background:rgba(0,180,255,0.03);border:1px solid rgba(0,180,255,0.2);border-radius:12px;padding:20px;margin-bottom:20px;display:none;animation:fadeUp 0.4s ease;}
+.intel-panel.show{display:block;}
+.intel-header{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;justify-content:space-between;}
+.intel-title{display:flex;align-items:center;gap:10px;font-family:'Orbitron',monospace;font-size:12px;color:var(--cyan);letter-spacing:2px;}
+.intel-badge{font-size:9px;padding:2px 8px;border-radius:10px;border:1px solid rgba(0,240,135,0.4);color:var(--green);background:rgba(0,240,135,0.08);}
+.intel-grid{display:grid;grid-template-columns:1fr 1fr 2fr;gap:14px;margin-bottom:14px;}
+.intel-card{background:rgba(0,0,0,0.25);border:1px solid var(--border);border-radius:9px;padding:14px;}
+.intel-card-title{font-size:11px;font-weight:700;color:var(--text);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.intel-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.04);}
+.intel-row:last-child{border-bottom:none;}
+.ir-lbl{font-size:10px;color:var(--dim);}
+.ir-val{font-family:'Share Tech Mono',monospace;font-size:12px;}
+.ir-val.up{color:var(--red);}.ir-val.dn{color:var(--green);}.ir-val.warn{color:var(--gold);}
+.intel-signal{margin-top:10px;padding:8px 12px;border-radius:6px;font-size:11px;text-align:center;font-family:'Share Tech Mono',monospace;}
+.intel-signal.bull{background:rgba(255,63,94,0.1);border:1px solid rgba(255,63,94,0.3);color:var(--red);}
+.intel-signal.bear{background:rgba(0,240,135,0.1);border:1px solid rgba(0,240,135,0.3);color:var(--green);}
+.intel-signal.neut{background:rgba(245,200,66,0.08);border:1px solid rgba(245,200,66,0.3);color:var(--gold);}
+.intel-link-list{display:flex;flex-direction:column;gap:6px;}
+.intel-link{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--cyan);text-decoration:none;padding:6px 10px;border-radius:5px;border:1px solid var(--border);background:rgba(0,180,255,0.04);transition:all 0.2s;}
+.intel-link:hover{border-color:var(--border-hi);background:rgba(0,180,255,0.1);}
+.intel-note-sm{font-size:10px;color:var(--dim);line-height:1.6;margin-bottom:8px;}
+.self-score-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:rgba(245,200,66,0.06);border:1px solid rgba(245,200,66,0.25);border-radius:8px;flex-wrap:wrap;gap:10px;}
+.ss-title{font-size:11px;color:var(--gold);}
+
+/* ANALYZER */
+.sim-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px;}
+.ig label{display:block;font-size:9px;color:var(--dim);letter-spacing:2px;text-transform:uppercase;margin-bottom:7px;}
+.ig select,.ig input[type=text]{width:100%;background:rgba(0,0,0,0.4);border:1px solid var(--border);border-radius:6px;padding:10px 12px;color:var(--text);font-family:'Share Tech Mono',monospace;font-size:13px;outline:none;transition:border-color 0.2s;}
+.ig select:focus,.ig input[type=text]:focus{border-color:var(--cyan);}
+.ig select option{background:#0a1628;}
+.sw{display:flex;align-items:center;gap:9px;}
+.sw input[type=range]{flex:1;-webkit-appearance:none;height:3px;background:rgba(255,255,255,0.1);border-radius:2px;outline:none;padding:0;border:none;}
+.sw input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--cyan);box-shadow:0 0 7px var(--cyan);cursor:pointer;}
+.sv{font-family:'Share Tech Mono',monospace;font-size:14px;color:var(--cyan);width:33px;text-align:right;}
+
+/* LOADING */
+.lbox{display:none;padding:18px 0;}
+.lbox.show{display:block;}
+.lsteps{display:flex;flex-direction:column;gap:7px;margin-bottom:12px;}
+.lstep{display:flex;align-items:center;gap:9px;font-size:11px;color:var(--dim);font-family:'Share Tech Mono',monospace;transition:color 0.3s;}
+.lstep.active{color:var(--cyan);}.lstep.done{color:var(--green);}
+.ldot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,0.1);flex-shrink:0;transition:all 0.3s;}
+.lstep.active .ldot{background:var(--cyan);box-shadow:0 0 7px var(--cyan);animation:blink 0.8s infinite;}
+.lstep.done .ldot{background:var(--green);box-shadow:0 0 7px var(--green);animation:none;}
+.lbar{height:2px;background:var(--border);border-radius:1px;overflow:hidden;}
+.lfill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--cyan2),var(--cyan));background-size:200% 100%;animation:shimmer 1.4s linear infinite;}
+@keyframes shimmer{0%{background-position:200% center;}100%{background-position:-200% center;}}
+
+/* RETRY */
+.retry-box{display:none;margin-top:14px;padding:16px 18px;border-radius:10px;border:1px solid rgba(245,200,66,0.35);background:rgba(245,200,66,0.07);animation:fadeUp 0.3s ease;}
+.retry-box.show{display:block;}
+.retry-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.retry-title{font-size:13px;font-weight:700;color:var(--gold);}
+.retry-sub{font-size:11px;color:var(--dim);margin-top:2px;}
+.retry-progress{height:4px;background:rgba(255,255,255,0.08);border-radius:2px;overflow:hidden;margin-bottom:10px;}
+.retry-fill{height:100%;background:linear-gradient(90deg,var(--gold),#ffaa00);border-radius:2px;transition:width 1s linear;width:100%;}
+.retry-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.retry-countdown{font-family:'Orbitron',monospace;font-size:22px;font-weight:700;color:var(--gold);}
+.retry-attempt{font-size:10px;color:var(--dim);font-family:'Share Tech Mono',monospace;}
+.btn-cancel-retry{font-size:10px;padding:5px 12px;border-radius:6px;border:1px solid rgba(255,63,94,0.4);color:var(--red);background:rgba(255,63,94,0.08);cursor:pointer;font-family:'Share Tech Mono',monospace;}
+
+/* RESULT */
+.result-panel{display:none;margin-top:20px;animation:fadeUp 0.5s ease;}
+.result-panel.show{display:block;}
+.rh{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:10px;}
+.r-stock{font-family:'Orbitron',monospace;font-size:19px;color:white;}
+.r-time{font-size:10px;color:var(--dim);font-family:'Share Tech Mono',monospace;margin-top:3px;}
+.ai-res-badge{font-size:10px;padding:5px 12px;border-radius:20px;font-family:'Share Tech Mono',monospace;}
+.ai-res-badge.real{border:1px solid rgba(66,133,244,0.5);color:#7ab4ff;background:rgba(66,133,244,0.1);}
+.ai-res-badge.demo{border:1px solid rgba(245,200,66,0.4);color:var(--gold);background:rgba(245,200,66,0.08);}
+.rgrid{display:grid;grid-template-columns:160px 1fr 1fr;gap:16px;margin-bottom:16px;}
+.scw{display:flex;align-items:center;justify-content:center;}
+.sc{width:125px;height:125px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;transition:all 1s;}
+.sc::before{content:'';position:absolute;width:99px;height:99px;border-radius:50%;background:var(--bg);}
+.sci{position:relative;z-index:1;text-align:center;}
+.sn{font-family:'Orbitron',monospace;font-size:28px;font-weight:900;}
+.sl2{font-size:9px;color:var(--dim);letter-spacing:2px;}
+.vbox,.fbox{background:rgba(0,0,0,0.3);border-radius:8px;padding:16px;border:1px solid rgba(255,255,255,0.05);}
+.vlbl{font-size:9px;color:var(--dim);letter-spacing:3px;margin-bottom:9px;text-transform:uppercase;}
+.vsig{font-family:'Orbitron',monospace;font-size:18px;font-weight:700;margin-bottom:9px;}
+.vsig.buy{color:var(--red);text-shadow:0 0 16px rgba(255,63,94,0.5);}
+.vsig.sell{color:var(--green);text-shadow:0 0 16px rgba(0,240,135,0.5);}
+.vsig.hold{color:var(--gold);text-shadow:0 0 16px rgba(245,200,66,0.5);}
+.vreason{font-size:11px;color:var(--text);line-height:1.8;}
+.fi{margin-bottom:11px;}.fi:last-child{margin-bottom:0;}
+.fr{display:flex;justify-content:space-between;margin-bottom:4px;font-size:10px;}
+.fn{color:var(--dim);}.fs{font-family:'Share Tech Mono',monospace;color:var(--cyan);}
+.bt{height:3px;background:rgba(255,255,255,0.08);border-radius:2px;overflow:hidden;}
+.bf{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--cyan),var(--cyan2));transition:width 1.2s cubic-bezier(0.4,0,0.2,1);width:0%;}
+.aireport{background:rgba(0,0,0,0.3);border-radius:8px;padding:16px;border:1px solid rgba(0,180,255,0.1);font-size:12px;color:var(--text);line-height:1.9;white-space:pre-wrap;margin-bottom:14px;}
+.airh{font-size:9px;color:var(--cyan);letter-spacing:3px;text-transform:uppercase;margin-bottom:9px;font-family:'Orbitron',monospace;}
+.dgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.di{background:rgba(0,0,0,0.3);border-radius:6px;padding:11px;border:1px solid rgba(255,255,255,0.04);}
+.dlbl{font-size:9px;color:var(--dim);margin-bottom:4px;}
+.dval{font-family:'Share Tech Mono',monospace;font-size:14px;}
+.dval.up{color:var(--red);}.dval.dn{color:var(--green);}.dval.wn{color:var(--gold);}
+
+/* HISTORY */
+.hist-toolbar{display:flex;gap:10px;margin-bottom:16px;align-items:center;flex-wrap:wrap;}
+.hist-search{flex:1;min-width:160px;background:rgba(0,0,0,0.4);border:1px solid var(--border);border-radius:7px;padding:9px 14px;color:var(--text);font-family:'Share Tech Mono',monospace;font-size:12px;outline:none;}
+.hist-search:focus{border-color:var(--cyan);}
+.hist-filter{display:flex;gap:6px;flex-wrap:wrap;}
+.flt{font-size:10px;padding:5px 12px;border-radius:20px;cursor:pointer;border:1px solid var(--border);color:var(--dim);background:transparent;transition:all 0.2s;font-family:'Share Tech Mono',monospace;}
+.flt.active{border-color:var(--cyan);color:var(--cyan);background:rgba(0,180,255,0.1);}
+.hist-table{width:100%;border-collapse:collapse;}
+.hist-table th{font-family:'Orbitron',monospace;font-size:9px;letter-spacing:2px;color:var(--dim);text-transform:uppercase;padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;}
+.hist-table td{padding:12px 12px;border-bottom:1px solid rgba(255,255,255,0.04);font-size:12px;}
+.hist-table tr:hover td{background:rgba(0,180,255,0.04);}
+.hist-table tr:last-child td{border-bottom:none;}
+.ht-stock{font-family:'Orbitron',monospace;font-size:13px;color:white;}
+.ht-sig{font-weight:700;font-size:11px;}
+.ht-sig.buy{color:var(--red);}.ht-sig.sell{color:var(--green);}.ht-sig.hold{color:var(--gold);}
+.ht-score{font-family:'Share Tech Mono',monospace;color:var(--cyan);}
+.ht-ai{font-size:10px;padding:2px 8px;border-radius:10px;}
+.ht-ai.real{border:1px solid rgba(66,133,244,0.4);color:#7ab4ff;}
+.ht-ai.demo{border:1px solid rgba(245,200,66,0.3);color:var(--gold);}
+.ht-action{font-size:11px;color:var(--cyan);cursor:pointer;text-decoration:underline;}
+.no-data{text-align:center;padding:40px;color:var(--dim);font-size:13px;}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;}
+.stat-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center;}
+.stat-num{font-family:'Orbitron',monospace;font-size:26px;font-weight:700;color:var(--cyan);margin-bottom:4px;}
+.stat-lbl{font-size:10px;color:var(--dim);letter-spacing:2px;text-transform:uppercase;}
+.mini-chart{height:60px;display:flex;align-items:flex-end;gap:3px;padding:4px 0;}
+.bar-chart-item{flex:1;border-radius:3px 3px 0 0;transition:height 0.6s ease;cursor:pointer;min-width:4px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;z-index:999;padding:12px 18px;border-radius:8px;font-size:12px;font-family:'Share Tech Mono',monospace;display:none;animation:fadeUp 0.3s ease;max-width:320px;}
+.toast.show{display:block;}
+.toast.ok{background:rgba(0,240,135,0.15);border:1px solid rgba(0,240,135,0.4);color:var(--green);}
+.toast.err{background:rgba(255,63,94,0.15);border:1px solid rgba(255,63,94,0.4);color:var(--red);}
+.toast.info{background:rgba(0,180,255,0.12);border:1px solid rgba(0,180,255,0.35);color:var(--cyan);}
+
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px;}
+
+@media(max-width:960px){.sim-grid{grid-template-columns:1fr 1fr;}.rgrid{grid-template-columns:1fr 1fr;}.scw{display:none;}.stock-metrics{grid-template-columns:repeat(3,1fr);}.stats-row{grid-template-columns:repeat(2,1fr);}.dgrid{grid-template-columns:1fr 1fr;}.intel-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:600px){header{padding:12px 16px;flex-direction:column;gap:10px;}.tabs{padding:0 12px;}.tab{padding:10px 12px;font-size:10px;}main{padding:16px 14px;}.sim-grid{grid-template-columns:1fr;}.stock-metrics{grid-template-columns:repeat(2,1fr);}.dgrid{grid-template-columns:1fr 1fr;}.stats-row{grid-template-columns:1fr 1fr;}.rgrid{grid-template-columns:1fr;}.intel-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">AI</div>
+    <div><h1>QUANTMIND</h1><p>AI 智能投資決策系統 · v5.0</p></div>
+  </div>
+  <div class="hdr-right">
+    <div id="apiBadge" class="hbadge off">⚡ AI 未連接</div>
+    <div class="live"><span class="dot"></span>LIVE</div>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('analyze')">📊 分析決策</div>
+  <div class="tab" onclick="switchTab('history')">🗄️ 歷史記錄</div>
+  <div class="tab" onclick="switchTab('stats')">📈 統計報表</div>
+</div>
+
+<main>
+
+<!-- ══ PAGE 1：ANALYZE ══ -->
+<div class="page active" id="page-analyze">
+
+  <!-- 本地開啟提示 -->
+  <div class="local-notice" id="localNotice">
+    ⚠️ <strong>目前是本地開啟（file://）模式</strong>，瀏覽器會封鎖即時股價查詢。
+    請將 index.html 上傳到 <strong>GitHub Pages</strong> 後再使用股價查詢功能。AI 分析與模擬功能不受影響。
+  </div>
+
+  <!-- API KEY -->
+  <div class="api-panel">
+    <div class="ap-top">
+      <h3>🔑 Google Gemini AI 串接</h3>
+      <div class="gbadge">Google AI</div>
+      <span class="ftag">✅ 免費額度</span>
+    </div>
+    <div class="model-row">
+      <button class="mbtn active" id="m1" onclick="pickModel('gemini-2.0-flash','m1')">Gemini 2.0 Flash ⭐免費</button>
+      <button class="mbtn" id="m2" onclick="pickModel('gemini-1.5-flash','m2')">Gemini 1.5 Flash</button>
+      <button class="mbtn" id="m3" onclick="pickModel('gemini-1.5-pro','m3')">Gemini 1.5 Pro</button>
+    </div>
+    <div id="keyInputArea">
+      <div class="key-row">
+        <input type="password" id="apiKeyInput" placeholder="AIzaSy...（你的 Google API Key）">
+        <button class="btn-sm btn-sm-blue" onclick="saveKey()">連接 AI</button>
+      </div>
+    </div>
+    <div id="keyMaskedArea" style="display:none">
+      <div class="key-row">
+        <span class="key-masked" id="keyMaskedTxt"></span>
+        <button class="reveal-btn" id="revealBtn" onclick="toggleReveal()">👁 顯示</button>
+        <button class="btn-sm btn-sm-red" onclick="clearKey()">🗑 清除</button>
+      </div>
+      <div class="sec-status"><span class="sdot2"></span><span>⚠️ Key 儲存於本裝置 — 借出裝置前請先清除</span></div>
+      <div class="sec-warn show">
+        <span style="font-size:16px;flex-shrink:0">🔐</span>
+        <div><strong style="color:var(--red)">安全提醒</strong><br>分享<strong>連結</strong>安全，對方看到未連接狀態 ✅<br><strong>借出裝置</strong>前請點「清除」🗑</div>
+      </div>
+    </div>
+    <div class="ap-note">💡 取得免費 Key：<a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> → 登入 → Create API Key。未輸入則用進階模擬模式。</div>
+  </div>
+
+  <!-- STOCK SEARCH -->
+  <div class="sec-title">即時股價查詢（上市 / 上櫃 / 興櫃，自動偵測）</div>
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="輸入4碼代號，e.g. 2330、0050、6547" maxlength="10" onkeydown="if(event.key==='Enter')fetchStock()">
+    <button class="btn btn-cyan" onclick="fetchStock()" id="fetchBtn">🔍 查詢股價</button>
+  </div>
+
+  <!-- STOCK CARD -->
+  <div class="stock-card" id="stockCard">
+    <div class="stock-header">
+      <div><h2 id="sc-code" style="font-family:'Orbitron',monospace;font-size:22px;color:white">—</h2><p id="sc-name" style="font-size:12px;color:var(--dim);margin-top:4px">—</p></div>
+      <div style="text-align:right">
+        <div class="s-price" id="sc-price">—</div>
+        <div class="s-change" id="sc-change">—</div>
+      </div>
+    </div>
+    <div class="stock-metrics" id="sc-metrics"></div>
+    <div class="data-src" id="sc-src"></div>
+  </div>
+
+  <!-- INTEL PANEL -->
+  <div class="intel-panel" id="intelPanel">
+    <div class="intel-header">
+      <div class="intel-title"><span>📡</span><span>市場情報面板</span><span class="intel-badge">公開資料</span></div>
+      <div style="font-size:11px;color:var(--dim)">無需 AI 即可參考判斷</div>
+    </div>
+    <div class="intel-grid">
+      <div class="intel-card">
+        <div class="intel-card-title">📈 技術面參考</div>
+        <div class="intel-row"><span class="ir-lbl">今日高點</span><span class="ir-val up" id="it-high">—</span></div>
+        <div class="intel-row"><span class="ir-lbl">今日低點</span><span class="ir-val dn" id="it-low">—</span></div>
+        <div class="intel-row"><span class="ir-lbl">今日振幅</span><span class="ir-val" id="it-amp">—</span></div>
+        <div class="intel-row"><span class="ir-lbl">量能狀態</span><span class="ir-val" id="it-vol">—</span></div>
+        <div class="intel-row"><span class="ir-lbl">價格位置</span><span class="ir-val" id="it-pos">—</span></div>
+        <div class="intel-signal neut" id="it-signal">—</div>
+      </div>
+      <div class="intel-card">
+        <div class="intel-card-title">🏛️ 籌碼面連結</div>
+        <div class="intel-note-sm">查完後將重點填入下方補充欄位，讓 AI 一起分析</div>
+        <div class="intel-link-list">
+          <a class="intel-link" id="il-twse" href="https://www.twse.com.tw/zh/trading/fund/BFI82U.html" target="_blank">📋 三大法人買賣超</a>
+          <a class="intel-link" id="il-mops" href="#" target="_blank">📋 公開資訊觀測站（財報）</a>
+          <a class="intel-link" href="https://www.macromicro.me/charts/20069/tw-mtx-long-to-short-ratio-of-individual-player" target="_blank">📉 散戶多空比（小台微台期）</a>
+          <a class="intel-link" id="il-goodinfo" href="#" target="_blank">📊 Goodinfo 籌碼分析</a>
+        </div>
+      </div>
+      <div class="intel-card">
+        <div class="intel-card-title">📰 即時新聞</div>
+        <div class="intel-note-sm">查看新聞，評估市場情緒</div>
+        <div class="intel-link-list" id="news-links"></div>
+      </div>
+    </div>
+    <div class="self-score-bar">
+      <span class="ss-title">💡 看完資料後調整評分滑桿，再執行 AI 分析</span>
+      <button class="btn btn-cyan" style="padding:8px 18px;font-size:10px" onclick="document.getElementById('runBtn').scrollIntoView({behavior:'smooth'})">▼ 前往分析</button>
+    </div>
+  </div>
+
+  <!-- ANALYZER -->
+  <div class="sec-title" style="margin-top:4px">AI 決策分析器</div>
+  <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:20px;">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:16px;">
+      <div class="ig"><label>股票代號</label><input type="text" id="sid" placeholder="e.g. 2330" value="2330"></div>
+      <div class="ig"><label>股票名稱</label><input type="text" id="snm" placeholder="e.g. 台積電" value="台積電"></div>
+      <div class="ig"><label>產業類別</label>
+        <select id="ind">
+          <option>半導體</option><option>AI相關</option><option>電子零組件</option>
+          <option>金融保險</option><option>生技醫療</option><option>電商網路</option>
+          <option>傳統產業</option><option>航運</option><option>電動車</option>
+        </select>
+      </div>
+    </div>
+    <div class="sim-grid">
+      <div class="ig"><label>基本面評分</label><div class="sw"><input type="range" min="0" max="100" value="72" id="sf" oninput="vf.textContent=this.value"><span class="sv" id="vf">72</span></div></div>
+      <div class="ig"><label>法人籌碼評分</label><div class="sw"><input type="range" min="0" max="100" value="65" id="si" oninput="vi.textContent=this.value"><span class="sv" id="vi">65</span></div></div>
+      <div class="ig"><label>新聞情緒評分</label><div class="sw"><input type="range" min="0" max="100" value="58" id="ss" oninput="vs.textContent=this.value"><span class="sv" id="vs">58</span></div></div>
+      <div class="ig"><label>技術面評分</label><div class="sw"><input type="range" min="0" max="100" value="80" id="st" oninput="vt.textContent=this.value"><span class="sv" id="vt">80</span></div></div>
+    </div>
+    <div class="ig" style="margin-bottom:16px">
+      <label>補充資訊（選填）</label>
+      <input type="text" id="ext" placeholder="e.g. 外資買超5000張、RSI=72、法說會即將召開...">
+    </div>
+    <button class="btn btn-cyan" style="width:100%;padding:15px;font-size:12px;letter-spacing:3px;" id="runBtn" onclick="runAnalysis()">⚡ 執行 AI 智能分析決策</button>
+
+    <div class="lbox" id="lbox">
+      <div class="lsteps">
+        <div class="lstep" id="ls0"><span class="ldot"></span>收集財報與即時股價數據...</div>
+        <div class="lstep" id="ls1"><span class="ldot"></span>分析三大法人籌碼動向...</div>
+        <div class="lstep" id="ls2"><span class="ldot"></span>NLP 新聞情緒掃描中...</div>
+        <div class="lstep" id="ls3"><span class="ldot"></span>計算技術指標訊號...</div>
+        <div class="lstep" id="ls4"><span class="ldot"></span>Gemini AI 綜合決策中...</div>
+        <div class="lstep" id="ls5"><span class="ldot"></span>寫入分析資料庫...</div>
+      </div>
+      <div class="lbar"><div class="lfill"></div></div>
+    </div>
+
+    <div class="retry-box" id="retryBox">
+      <div class="retry-top"><span style="font-size:20px">⏳</span>
+        <div><div class="retry-title">已達 API 速率限制，自動重試中...</div>
+          <div class="retry-sub" id="retrySubTxt">Gemini 免費版每分鐘限15次</div></div>
+      </div>
+      <div class="retry-progress"><div class="retry-fill" id="retryFill"></div></div>
+      <div class="retry-footer">
+        <div class="retry-countdown" id="retryCountdown">--</div>
+        <div class="retry-attempt" id="retryAttempt">第 1 / 3 次重試</div>
+        <button class="btn-cancel-retry" onclick="cancelRetry()">✕ 取消，改用模擬</button>
+      </div>
+    </div>
+
+    <div class="result-panel" id="rp">
+      <div class="rh">
+        <div><div class="r-stock" id="r-stock">—</div><div class="r-time" id="r-time">—</div></div>
+        <div id="r-badge" class="ai-res-badge demo">模擬模式</div>
+      </div>
+      <div class="rgrid">
+        <div class="scw"><div class="sc" id="sc2"><div class="sci"><div class="sn" id="sn">0</div><div class="sl2">綜合評分</div></div></div></div>
+        <div class="vbox"><div class="vlbl">AI 決策訊號</div><div class="vsig" id="vsig">—</div><div class="vreason" id="vr"></div></div>
+        <div class="fbox"><div class="vlbl">各因子評分</div><div id="fb"></div></div>
+      </div>
+      <div><div class="airh">▸ AI 完整分析報告</div><div class="aireport" id="ar"></div></div>
+      <div class="dgrid" id="dg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE 2：HISTORY ══ -->
+<div class="page" id="page-history">
+  <div class="hist-toolbar">
+    <input class="hist-search" id="histSearch" placeholder="搜尋股票代號或名稱..." oninput="renderHistTable()">
+    <div class="hist-filter">
+      <button class="flt active" onclick="setFilter('all',this)">全部</button>
+      <button class="flt" onclick="setFilter('buy',this)">買入</button>
+      <button class="flt" onclick="setFilter('sell',this)">賣出</button>
+      <button class="flt" onclick="setFilter('hold',this)">觀望</button>
+      <button class="flt" onclick="setFilter('real',this)">AI分析</button>
+    </div>
+    <button class="btn btn-red" onclick="clearAllHistory()" style="padding:8px 14px;font-size:10px;">🗑 清除全部</button>
+    <button class="btn btn-cyan" onclick="exportCSV()" style="padding:8px 14px;font-size:10px;">⬇ 匯出 CSV</button>
+  </div>
+  <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden;">
+    <table class="hist-table">
+      <thead><tr><th>代號</th><th>名稱</th><th>決策訊號</th><th>評分</th><th>股價</th><th>模式</th><th>時間</th><th>操作</th></tr></thead>
+      <tbody id="histBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══ PAGE 3：STATS ══ -->
+<div class="page" id="page-stats">
+  <div class="stats-row" id="statsCards"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+    <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px;">
+      <div class="sec-title" style="margin-bottom:12px">訊號分佈</div>
+      <div id="signalChart" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;"></div>
+    </div>
+    <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px;">
+      <div class="sec-title" style="margin-bottom:12px">近30筆評分走勢</div>
+      <div class="mini-chart" id="scoreChart"></div>
+    </div>
+  </div>
+  <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px;">
+    <div class="sec-title" style="margin-bottom:12px">最常分析股票 Top 10</div>
+    <div id="topStocks"></div>
+  </div>
+</div>
+
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════
+// SECURITY UTILITIES
+// ═══════════════════════════════════════
+function esc(s){
+  if(s===null||s===undefined)return'—';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#x27;');
+}
+const fmt = n => (n===null||n===undefined||isNaN(Number(n)))?'—':Number(n).toLocaleString();
+
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+let KEY   = localStorage.getItem('gkey')   || '';
+let MODEL = localStorage.getItem('gmodel') || 'gemini-2.0-flash';
+let DB;
+let currentFilter = 'all';
+let keyRevealed   = false;
+let lastStockData = null;
+
+// ═══════════════════════════════════════
+// DETECT LOCAL FILE MODE
+// ═══════════════════════════════════════
+const isLocalFile = location.protocol === 'file:';
+if (isLocalFile) {
+  document.getElementById('localNotice').classList.add('show');
+}
+
+// ═══════════════════════════════════════
+// INDEXEDDB
+// ═══════════════════════════════════════
+function initDB(){
+  return new Promise((res,rej)=>{
+    const req=indexedDB.open('QuantMindDB',2);
+    req.onupgradeneeded=e=>{
+      const db=e.target.result;
+      if(!db.objectStoreNames.contains('analyses')){
+        const s=db.createObjectStore('analyses',{keyPath:'id',autoIncrement:true});
+        s.createIndex('stockId','stockId',{unique:false});
+        s.createIndex('datetime','datetime',{unique:false});
+      }
+    };
+    req.onsuccess=e=>{DB=e.target.result;res(DB);};
+    req.onerror=e=>rej(e);
+  });
+}
+function dbAdd(r){return new Promise((res,rej)=>{const tx=DB.transaction('analyses','readwrite');tx.objectStore('analyses').add(r).onsuccess=e=>res(e.target.result);tx.onerror=e=>rej(e);});}
+function dbGetAll(){return new Promise((res,rej)=>{const tx=DB.transaction('analyses','readonly');tx.objectStore('analyses').getAll().onsuccess=e=>res(e.target.result.reverse());tx.onerror=e=>rej(e);});}
+function dbDelete(id){return new Promise((res,rej)=>{const tx=DB.transaction('analyses','readwrite');tx.objectStore('analyses').delete(id).onsuccess=()=>res();tx.onerror=e=>rej(e);});}
+function dbClear(){return new Promise((res,rej)=>{const tx=DB.transaction('analyses','readwrite');tx.objectStore('analyses').clear().onsuccess=()=>res();tx.onerror=e=>rej(e);});}
+
+// ═══════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════
+function switchTab(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  const idx={'analyze':0,'history':1,'stats':2}[name];
+  document.querySelectorAll('.tab')[idx].classList.add('active');
+  if(name==='history')renderHistTable();
+  if(name==='stats')renderStats();
+}
+
+// ═══════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════
+function toast(msg,type='info',ms=3000){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.className=`toast show ${type}`;
+  clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),ms);
+}
+
+// ═══════════════════════════════════════
+// API KEY
+// ═══════════════════════════════════════
+function pickModel(id,btnId){
+  MODEL=id; localStorage.setItem('gmodel',id);
+  document.querySelectorAll('.mbtn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(btnId).classList.add('active');
+}
+function maskKey(k){return k?k.slice(0,8)+'•'.repeat(Math.min(k.length-8,28)):'';}
+function showMasked(has){
+  document.getElementById('keyInputArea').style.display=has?'none':'block';
+  document.getElementById('keyMaskedArea').style.display=has?'block':'none';
+  if(has){document.getElementById('keyMaskedTxt').textContent=maskKey(KEY);keyRevealed=false;}
+}
+function toggleReveal(){
+  keyRevealed=!keyRevealed;
+  document.getElementById('keyMaskedTxt').textContent=keyRevealed?KEY:maskKey(KEY);
+  document.getElementById('revealBtn').textContent=keyRevealed?'🙈 隱藏':'👁 顯示';
+  if(keyRevealed)setTimeout(()=>{if(keyRevealed)toggleReveal();},5000);
+}
+function saveKey(){
+  const v=document.getElementById('apiKeyInput').value.trim();
+  if(!v.startsWith('AIza')){toast('Key 格式不對，應以 AIza 開頭','err');return;}
+  KEY=v; localStorage.setItem('gkey',v); showMasked(true); updateBadge(true);
+  toast('✅ Gemini AI 已連接！','ok');
+}
+function clearKey(){KEY='';localStorage.removeItem('gkey');showMasked(false);updateBadge(false);toast('Key 已清除','info');}
+function updateBadge(on){
+  const b=document.getElementById('apiBadge');
+  b.textContent=on?'🔒 Gemini 已連接':'⚡ AI 未連接';
+  b.className='hbadge '+(on?'on':'off');
+}
+
+// ═══════════════════════════════════════
+// STOCK FETCH
+// 策略：
+//   Step 1 - mis.twse.com.tw 即時行情（GitHub Pages 可用）
+//   Step 2 - TWSE/TPEx 月資料，往前回溯最多10個工作日（盤後備援）
+// ⚠️ 本地 file:// 無法使用，已顯示提示
+// ═══════════════════════════════════════
+
+function stockTypeLabel(type){
+  return {tse:'上市(TWSE)',otc:'上櫃/興櫃(OTC)'}[type]||'—';
+}
+
+async function fetchStock(){
+  const code=document.getElementById('searchInput').value.trim().replace(/\s/g,'');
+  if(!code){toast('請輸入股票代號','err');return;}
+  if(isLocalFile){
+    toast('⚠️ 本地開啟無法查詢，請上傳至 GitHub Pages','err',5000);
+    return;
+  }
+  const btn=document.getElementById('fetchBtn');
+  btn.disabled=true; btn.textContent='查詢中...';
+  toast(`查詢 ${code}...`,'info');
+  try {
+    // Step 1：即時行情
+    const ok = await tryMISRealtime(code);
+    if(!ok){
+      // Step 2：歷史盤後回溯
+      toast('📋 盤後時段，查詢最近收盤資料...','info');
+      await tryHistoricalFallback(code);
+    }
+  } catch(e){
+    console.error(e);
+    showStockCardError(code);
+  } finally {
+    btn.disabled=false; btn.textContent='🔍 查詢股價';
+  }
+}
+
+// Step 1：mis.twse.com.tw 即時行情
+async function tryMISRealtime(code){
+  try {
+    const [r1,r2]=await Promise.allSettled([
+      fetch(`https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=tse_${code}.tw&json=1&delay=0`),
+      fetch(`https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=otc_${code}.tw&json=1&delay=0`)
+    ]);
+    let d1=null,d2=null;
+    try{if(r1.status==='fulfilled')d1=await r1.value.json();}catch(e){}
+    try{if(r2.status==='fulfilled')d2=await r2.value.json();}catch(e){}
+
+    const s1=d1?.msgArray?.[0];
+    const s2=d2?.msgArray?.[0];
+    const v1=s1?.n&&s1.n!=='-';
+    const v2=s2?.n&&s2.n!=='-';
+    if(!v1&&!v2) return false;
+
+    const s=v1?s1:s2;
+    const type=v1?'tse':'otc';
+    const hasRT=s.z&&s.z!=='-'&&s.z!=='—';
+    const close=hasRT?parseFloat(s.z):parseFloat(s.y);
+    const prev=parseFloat(s.y);
+    const chg=close-prev;
+
+    lastStockData={
+      code, name:s.n, type,
+      close, open:parseFloat(s.o)||close,
+      high:parseFloat(s.h)||close,
+      low:parseFloat(s.l)||close,
+      vol:s.v||s.tv||'—',
+      change:chg, changePct:prev?((chg/prev)*100).toFixed(2):'0.00',
+      isUp:chg>=0, prevClose:prev, isRealtime:hasRT
+    };
+    document.getElementById('sid').value=code;
+    document.getElementById('snm').value=s.n;
+    showStockCard(lastStockData);
+    showIntelPanel(lastStockData);
+    toast(`✅ ${code} ${s.n} ${hasRT?'即時':'昨收'}股價載入`,'ok');
+    return true;
+  } catch(e){
+    console.warn('MIS realtime failed:',e.message);
+    return false;
+  }
+}
+
+// Step 2：TWSE/TPEx 月資料，往前回溯最多10個工作日
+async function tryHistoricalFallback(code){
+  const pad=n=>String(n).padStart(2,'0');
+  // 產生最多10個工作日的候選日期（今天往前，跳過週末）
+  const dates=[];
+  const d=new Date();
+  let i=0;
+  while(dates.length<10&&i<20){
+    const dow=d.getDay();
+    if(dow!==0&&dow!==6){
+      dates.push(`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`);
+    }
+    d.setDate(d.getDate()-1);
+    i++;
+  }
+
+  for(const dateStr of dates){
+    const ym=`${parseInt(dateStr.slice(0,4))-1911}/${dateStr.slice(4,6)}`;
+    const [r1,r2]=await Promise.allSettled([
+      fetch(`https://www.twse.com.tw/exchangeReport/STOCK_DAY?response=json&date=${dateStr}&stockNo=${code}`),
+      fetch(`https://www.tpex.org.tw/web/stock/aftertrading/daily_close_quotes/stk_quote_result.php?l=zh-tw&d=${ym}&stkno=${code}&s=0,asc,0&o=json`)
+    ]);
+
+    // 嘗試上市
+    try{
+      if(r1.status==='fulfilled'){
+        const data=await r1.value.json();
+        const p=parseTWSE(data,code);
+        if(p){
+          p.type='tse'; p.dataDate=dateStr; p.isRealtime=false;
+          lastStockData=p;
+          document.getElementById('sid').value=code;
+          if(p.name)document.getElementById('snm').value=p.name;
+          showStockCard(p);
+          showIntelPanel(p);
+          toast(`📋 ${code} 上市收盤 ${dateStr.slice(0,4)}/${dateStr.slice(4,6)}/${dateStr.slice(6,8)}`,'info');
+          return;
+        }
+      }
+    }catch(e){}
+
+    // 嘗試上櫃
+    try{
+      if(r2.status==='fulfilled'){
+        const data=await r2.value.json();
+        const p=parseTPEX(data,code);
+        if(p){
+          p.type='otc'; p.dataDate=dateStr; p.isRealtime=false;
+          lastStockData=p;
+          document.getElementById('sid').value=code;
+          if(p.name)document.getElementById('snm').value=p.name;
+          showStockCard(p);
+          showIntelPanel(p);
+          toast(`📋 ${code} 上櫃收盤 ${dateStr.slice(0,4)}/${dateStr.slice(4,6)}/${dateStr.slice(6,8)}`,'info');
+          return;
+        }
+      }
+    }catch(e){}
+  }
+  showStockCardError(code);
+}
+
+function parseTWSE(data,code){
+  if(data.stat!=='OK'||!data.data?.length)return null;
+  const rows=data.data;
+  const latest=rows[rows.length-1];
+  const prev=rows.length>1?rows[rows.length-2]:null;
+  const cl=s=>parseFloat(String(s).replace(/,/g,''));
+  const close=cl(latest[6]);
+  const prevClose=prev?cl(prev[6]):close;
+  const change=close-prevClose;
+  const tp=(data.title||'').split(' ');
+  return{code,name:tp[1]||code,close,open:cl(latest[3]),high:cl(latest[4]),low:cl(latest[5]),
+    vol:latest[1],change,changePct:prevClose?((change/prevClose)*100).toFixed(2):'0.00',
+    isUp:change>=0,prevClose};
+}
+
+function parseTPEX(data,code){
+  const rows=data?.aaData||data?.data;
+  if(!rows?.length)return null;
+  const latest=rows[rows.length-1];
+  const prev=rows.length>1?rows[rows.length-2]:null;
+  const cl=s=>parseFloat(String(s).replace(/,/g,''));
+  const close=cl(latest[2]||latest[1]);
+  const prevClose=prev?cl(prev[2]||prev[1]):close;
+  const change=close-prevClose;
+  return{code,name:data.stkName||code,close,open:cl(latest[3]||latest[2]),
+    high:cl(latest[4]),low:cl(latest[5]),vol:latest[6]||'—',
+    change,changePct:prevClose?((change/prevClose)*100).toFixed(2):'0.00',
+    isUp:change>=0,prevClose};
+}
+
+function showStockCard(d){
+  document.getElementById('stockCard').classList.add('show');
+  const tc={tse:['rgba(0,180,255,0.2)','rgba(0,180,255,0.5)','var(--cyan)'],otc:['rgba(160,80,255,0.2)','rgba(160,80,255,0.5)','#c084fc']}[d.type]||['rgba(245,200,66,0.2)','rgba(245,200,66,0.5)','var(--gold)'];
+  const modeBadge=d.isRealtime
+    ?`<span style="font-size:10px;padding:2px 8px;border-radius:10px;border:1px solid rgba(0,240,135,0.4);color:var(--green);background:rgba(0,240,135,0.08);margin-left:6px">● 即時</span>`
+    :`<span style="font-size:10px;padding:2px 8px;border-radius:10px;border:1px solid rgba(245,200,66,0.4);color:var(--gold);background:rgba(245,200,66,0.08);margin-left:6px">○ 盤後</span>`;
+  document.getElementById('sc-code').innerHTML=`${esc(d.code)}<span style="font-size:11px;padding:3px 9px;border-radius:12px;border:1px solid ${tc[1]};background:${tc[0]};color:${tc[2]};font-family:'Share Tech Mono',monospace;margin-left:8px;vertical-align:middle">${stockTypeLabel(d.type)}</span>${modeBadge}`;
+  document.getElementById('sc-name').textContent=d.name||d.code;
+  document.getElementById('sc-price').textContent=isNaN(d.close)?'—':d.close.toLocaleString();
+  document.getElementById('sc-price').className='s-price '+(d.isUp?'up':'dn');
+  document.getElementById('sc-change').textContent=isNaN(d.change)?'—':`${d.isUp?'▲':'▼'} ${Math.abs(d.change).toFixed(2)} (${d.isUp?'+':''}${d.changePct}%)`;
+  document.getElementById('sc-change').className='s-change '+(d.isUp?'up':'dn');
+  const otcW=d.type==='otc'?`<div class="sm" style="grid-column:span 6;background:rgba(160,80,255,0.07);border-color:rgba(160,80,255,0.3)"><div class="sm-lbl" style="color:#c084fc">⚠️ 上櫃/興櫃說明</div><div class="sm-val" style="font-size:11px;color:#c084fc">議價交易、無漲跌限制、流動性較低，投資風險較高</div></div>`:'';
+  document.getElementById('sc-metrics').innerHTML=`
+    <div class="sm"><div class="sm-lbl">開盤</div><div class="sm-val">${fmt(d.open)}</div></div>
+    <div class="sm"><div class="sm-lbl">最高</div><div class="sm-val up">${fmt(d.high)}</div></div>
+    <div class="sm"><div class="sm-lbl">最低</div><div class="sm-val dn">${fmt(d.low)}</div></div>
+    <div class="sm"><div class="sm-lbl">成交量(張)</div><div class="sm-val">${esc(d.vol)}</div></div>
+    <div class="sm"><div class="sm-lbl">昨收</div><div class="sm-val">${fmt(d.prevClose)}</div></div>
+    <div class="sm"><div class="sm-lbl">漲跌幅</div><div class="sm-val ${d.isUp?'up':'dn'}">${d.isUp?'+':''}${esc(d.changePct)}%</div></div>
+    ${otcW}`;
+  const src={tse:'台灣證券交易所(TWSE)',otc:'證券櫃檯買賣中心(TPEx)'};
+  const dateNote=!d.isRealtime&&d.dataDate?` · 資料日期：${d.dataDate.slice(0,4)}/${d.dataDate.slice(4,6)}/${d.dataDate.slice(6,8)}`:'';
+  document.getElementById('sc-src').textContent=`資料來源：${src[d.type]||'TWSE/TPEx'} · ${d.isRealtime?'即時':'盤後'}${dateNote} · ${new Date().toLocaleTimeString('zh-TW')}`;
+  document.getElementById('ext').value=`${stockTypeLabel(d.type)} ${d.code} ${d.name}，股價${d.close}，漲跌${d.isUp?'+':''}${d.changePct}%，成交量${d.vol}張`;
+}
+
+function showStockCardError(code){
+  document.getElementById('stockCard').classList.add('show');
+  document.getElementById('sc-code').textContent=code;
+  document.getElementById('sc-name').textContent='查無資料';
+  document.getElementById('sc-price').textContent='—';
+  document.getElementById('sc-change').textContent='—';
+  document.getElementById('sc-metrics').innerHTML=`<div class="sm" style="grid-column:span 6"><div class="sm-lbl" style="color:var(--red)">查詢失敗</div><div class="sm-val" style="font-size:11px;color:var(--dim)">代號 ${esc(code)} 查無資料。非交易時段、代號有誤，或為未公開發行股票。可略過查詢直接使用分析器。</div></div>`;
+  document.getElementById('sc-src').textContent='';
+  toast(`⚠️ 查無 ${code} 資料`,'err');
+}
+
+// ═══════════════════════════════════════
+// INTEL PANEL
+// ═══════════════════════════════════════
+function showIntelPanel(d){
+  document.getElementById('intelPanel').classList.add('show');
+  const code=d.code, name=d.name||code;
+  const amp=(d.high&&d.low&&!isNaN(d.high)&&!isNaN(d.low))?
+    (((d.high-d.low)/d.prevClose)*100).toFixed(2)+'%':'—';
+  const range=d.high-d.low;
+  const pos=range>0?Math.round(((d.close-d.low)/range)*100)+'%（高低區間）':'—';
+  const volNum=typeof d.vol==='string'?parseInt(d.vol.replace(/,/g,''))||0:d.vol||0;
+  let volLbl='—';
+  if(volNum>50000)volLbl='🔥 爆量（>5萬張）';
+  else if(volNum>20000)volLbl='⬆ 大量（>2萬張）';
+  else if(volNum>5000)volLbl='📊 正常量';
+  else if(volNum>0)volLbl='⬇ 縮量';
+  const chg=parseFloat(d.changePct)||0;
+  let sigText='→ 盤整格局，方向待確認',sigCls='neut';
+  if(chg>=3){sigText='📈 強勢上漲，短線偏多';sigCls='bull';}
+  else if(chg>=1){sigText='↑ 溫和上漲，多頭偏強';sigCls='bull';}
+  else if(chg<=-3){sigText='📉 明顯弱勢，謹慎操作';sigCls='bear';}
+  else if(chg<=-1){sigText='↓ 小幅回落，注意支撐';sigCls='bear';}
+  document.getElementById('it-high').textContent=fmt(d.high);
+  document.getElementById('it-low').textContent=fmt(d.low);
+  document.getElementById('it-amp').textContent=amp;
+  document.getElementById('it-vol').textContent=volLbl;
+  document.getElementById('it-pos').textContent=pos;
+  const sg=document.getElementById('it-signal');sg.textContent=sigText;sg.className='intel-signal '+sigCls;
+  document.getElementById('il-mops').href=`https://mops.twse.com.tw/mops/web/t05st09_1?co_id=${code}`;
+  document.getElementById('il-mops').textContent=`📋 ${esc(name)} 財報（公開資訊觀測站）`;
+  document.getElementById('il-goodinfo').href=`https://goodinfo.tw/tw/StockBzPerformance.asp?STOCK_ID=${code}`;
+  document.getElementById('il-goodinfo').textContent=`📊 ${esc(name)} Goodinfo`;
+  document.getElementById('news-links').innerHTML=[
+    {l:`🔍 Google News：${name} 最新消息`,u:`https://news.google.com/search?q=${encodeURIComponent(name)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant`},
+    {l:`📰 Google News：${name} 財報`,u:`https://news.google.com/search?q=${encodeURIComponent(name+'財報')}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant`},
+    {l:`📡 鉅亨網：${name}`,u:`https://news.cnyes.com/search?q=${encodeURIComponent(name)}`},
+    {l:`💬 PTT Stock：${code}`,u:`https://www.ptt.cc/bbs/Stock/search?q=${code}`},
+  ].map(n=>`<a class="intel-link" href="${n.u}" target="_blank">${esc(n.l)}</a>`).join('');
+}
+
+// ═══════════════════════════════════════
+// LOADING
+// ═══════════════════════════════════════
+function animLoad(cb){
+  const steps=document.querySelectorAll('.lstep');
+  document.getElementById('lbox').classList.add('show');
+  let i=0;
+  const iv=setInterval(()=>{
+    if(i>0)steps[i-1].classList.replace('active','done');
+    if(i<steps.length){steps[i].classList.add('active');i++;}
+    else{clearInterval(iv);setTimeout(()=>{document.getElementById('lbox').classList.remove('show');steps.forEach(s=>s.classList.remove('active','done'));cb();},400);}
+  },KEY?650:320);
+}
+
+// ═══════════════════════════════════════
+// RETRY COUNTDOWN
+// ═══════════════════════════════════════
+let _retryCancelled=false, _retryTimer=null;
+function cancelRetry(){
+  _retryCancelled=true; clearInterval(_retryTimer);
+  document.getElementById('retryBox').classList.remove('show');
+  document.getElementById('runBtn').disabled=false;
+  toast('已取消，改用模擬模式','info');
+}
+function parseRetrySeconds(msg){
+  const m1=msg.match(/retry in (\d+(?:\.\d+)?)s/i);
+  if(m1)return Math.ceil(parseFloat(m1[1]))+2;
+  const m2=msg.match(/seconds[:\s]+(\d+)/i);
+  if(m2)return parseInt(m2[1])+2;
+  return null;
+}
+function showRetryCountdown(secs,attempt,max){
+  return new Promise(resolve=>{
+    const box=document.getElementById('retryBox');
+    const cdEl=document.getElementById('retryCountdown');
+    const fillEl=document.getElementById('retryFill');
+    box.classList.add('show');
+    document.getElementById('retryAttempt').textContent=`第 ${attempt} / ${max} 次重試`;
+    document.getElementById('retrySubTxt').textContent=`速率限制，等待 ${secs} 秒後自動重送`;
+    fillEl.style.transition='none'; fillEl.style.width='100%';
+    let rem=secs; cdEl.textContent=rem+'s';
+    setTimeout(()=>{fillEl.style.transition=`width ${secs}s linear`;fillEl.style.width='0%';},50);
+    _retryTimer=setInterval(()=>{rem--;cdEl.textContent=rem+'s';if(rem<=0){clearInterval(_retryTimer);box.classList.remove('show');resolve();}},1000);
+  });
+}
+
+// ═══════════════════════════════════════
+// RUN ANALYSIS
+// ═══════════════════════════════════════
+async function runAnalysis(){
+  const sid=document.getElementById('sid').value.trim()||'2330';
+  const snm=document.getElementById('snm').value.trim()||'台積電';
+  const ind=document.getElementById('ind').value;
+  const f=+document.getElementById('sf').value;
+  const ins=+document.getElementById('si').value;
+  const s=+document.getElementById('ss').value;
+  const t=+document.getElementById('st').value;
+  const ext=document.getElementById('ext').value.trim();
+  document.getElementById('rp').classList.remove('show');
+  document.getElementById('runBtn').disabled=true;
+  animLoad(async()=>{
+    let res;
+    try{
+      res=KEY?await callGemini(sid,snm,ind,f,ins,s,t,ext):simulate(sid,snm,ind,f,ins,s,t,ext);
+    }catch(e){
+      console.error(e);
+      if(e.message==='USER_CANCELLED'){res=simulate(sid,snm,ind,f,ins,s,t,ext);}
+      else{toast('Gemini 失敗，改用模擬：'+e.message,'err',5000);res=simulate(sid,snm,ind,f,ins,s,t,ext);}
+    }finally{
+      document.getElementById('runBtn').disabled=false;
+    }
+    try{displayResult(res,sid,snm,!!KEY);}catch(e){console.error(e);toast('顯示結果失敗，請重試','err');return;}
+    const rec={stockId:sid,stockName:snm,industry:ind,signal:res.sig,signalCls:res.cls,
+      score:res.score,isReal:!!KEY,model:KEY?MODEL:'simulate',fullText:res.text,
+      position:res.pos,stopLoss:res.sl,takeProfit:res.tp,holdPeriod:res.hold,
+      stockPrice:lastStockData&&lastStockData.code===sid?lastStockData.close:null,
+      factors:res.factors,datetime:new Date().toISOString(),timeStr:new Date().toLocaleString('zh-TW')};
+    try{await dbAdd(rec);toast('✅ 分析結果已儲存','ok');}
+    catch(e){toast('⚠️ 儲存失敗，但分析可查看','info');}
+  });
+}
+
+// ═══════════════════════════════════════
+// GEMINI API WITH RETRY
+// ═══════════════════════════════════════
+async function callGemini(sid,snm,ind,f,ins,s,t,ext){
+  const score=Math.round(f*0.3+ins*0.25+s*0.15+t*0.3);
+  const priceInfo=lastStockData&&lastStockData.code===sid?`即時股價：${lastStockData.close}元，漲跌${lastStockData.changePct}%`:'股價：未查詢';
+  const prompt=`你是專業台股投資分析師，請用繁體中文分析：
+股票：${sid} ${snm}（${ind}）
+${priceInfo}
+評分：基本面${f}、法人籌碼${ins}、新聞情緒${s}、技術面${t}、加權綜合${score}分
+補充：${ext||'無'}
+
+請依格式：
+【買賣建議】（強烈買入/買入/觀望/賣出/強烈賣出 擇一）
+【核心理由】（3-4句）
+【風險提示】（2-3句）
+【操作建議】
+- 建議倉位：X%
+- 停損點：-X%
+- 目標獲利：+X%
+- 持有期間：X週/月
+【產業觀察】（1-2句）
+【總結】（1句）
+本分析僅供參考，投資有風險，請自行判斷。`;
+  const url=`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${KEY}`;
+  return await fetchWithRetry(url,score,f,ins,s,t,prompt);
+}
+
+function parseRetrySecondsFromMsg(msg){
+  const m1=msg.match(/retry in (\d+(?:\.\d+)?)s/i);
+  if(m1)return Math.ceil(parseFloat(m1[1]))+2;
+  const m2=msg.match(/seconds[:\s]+(\d+)/i);
+  if(m2)return parseInt(m2[1])+2;
+  return null;
+}
+
+async function fetchWithRetry(url,score,f,ins,s,t,prompt){
+  const MAX=3; _retryCancelled=false;
+  for(let attempt=1;attempt<=MAX;attempt++){
+    const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.75,maxOutputTokens:1200}})});
+    if(res.ok){
+      const data=await res.json();
+      const text=data.candidates?.[0]?.content?.parts?.[0]?.text||'';
+      if(!text)throw new Error('回應為空');
+      if(attempt>1)toast(`✅ 第 ${attempt} 次重試成功！`,'ok');
+      return parseAI(text,score,f,ins,s,t,true);
+    }
+    const err=await res.json();
+    const msg=err.error?.message||'請求失敗';
+    const retrySecs=parseRetrySecondsFromMsg(msg);
+    if(!retrySecs)throw new Error(msg);
+    if(attempt>=MAX)throw new Error(`已重試 ${MAX} 次仍失敗：${msg}`);
+    const wait=Math.max(retrySecs,Math.pow(2,attempt)*5);
+    toast(`⚠️ 速率限制，${wait}秒後第 ${attempt+1} 次重試...`,'info',wait*1000);
+    await showRetryCountdown(wait,attempt+1,MAX);
+    if(_retryCancelled)throw new Error('USER_CANCELLED');
+  }
+}
+
+// ═══════════════════════════════════════
+// PARSE AI RESPONSE
+// ═══════════════════════════════════════
+function parseAI(text,score,f,ins,s,t,isReal){
+  let sig='→ 觀望',cls='hold';
+  if(text.includes('強烈買入')){sig='⬆ 強烈買入';cls='buy';}
+  else if(text.includes('買入')){sig='↑ 買入';cls='buy';}
+  else if(text.includes('強烈賣出')){sig='⬇ 強烈賣出';cls='sell';}
+  else if(text.includes('賣出')){sig='↓ 賣出';cls='sell';}
+  const pm=text.match(/建議倉位[：:]\s*(\d+)/),sm=text.match(/停損點[：:]\s*-?(\d+)/);
+  const tm=text.match(/目標獲利[：:]\s*\+?(\d+)/),hm=text.match(/持有期間[：:]\s*([^\n]+)/);
+  const rb=text.match(/【核心理由】\n([\s\S]+?)(?=\n【)/)?.[1]||'';
+  const short=rb.split('\n').find(l=>l.trim())||'';
+  return{score,sig,cls,text,short,isReal,
+    pos:pm?pm[1]+'%':(score>=65?'5-8%':score>=50?'2-4%':'0%'),
+    sl:sm?'-'+sm[1]+'%':(score>=65?'-6%':'-4%'),
+    tp:tm?'+'+tm[1]+'%':(score>=65?'+18%':'+10%'),
+    hold:hm?hm[1].trim():(score>=65?'4-8週':'觀望'),
+    factors:[{n:'基本面・財報',v:f},{n:'法人籌碼',v:ins},{n:'新聞情緒',v:s},{n:'技術分析',v:t}]};
+}
+
+// ═══════════════════════════════════════
+// SIMULATION
+// ═══════════════════════════════════════
+function simulate(sid,snm,ind,f,ins,s,t,ext){
+  const score=Math.round(f*0.3+ins*0.25+s*0.15+t*0.3);
+  const nx=()=>Math.floor((Math.random()-0.5)*14);
+  const adj=Math.min(100,Math.max(0,score+nx()));
+  const bull=[],bear=[];
+  if(f>=70)bull.push('基本面穩健護城河優異');else if(f<50)bear.push('基本面偏弱');
+  if(ins>=70)bull.push('三大法人買超籌碼集中');else if(ins<45)bear.push('法人籌碼流出');
+  if(s>=65)bull.push('新聞情緒正面');else if(s<45)bear.push('負面新聞情緒謹慎');
+  if(t>=70)bull.push('技術多頭突破壓力');else if(t<50)bear.push('技術走弱跌破支撐');
+  let sig,cls,pos,sl,tp,hold;
+  if(adj>=78){sig='⬆ 強烈買入';cls='buy';pos='8-10%';sl='-7%';tp='+20%';hold='6-12週';}
+  else if(adj>=65){sig='↑ 買入';cls='buy';pos='5-7%';sl='-5%';tp='+15%';hold='4-8週';}
+  else if(adj>=50){sig='→ 觀望';cls='hold';pos='0-3%';sl='N/A';tp='N/A';hold='持續觀察';}
+  else if(adj>=35){sig='↓ 賣出';cls='sell';pos='0-2%';sl='-4%';tp='+8%';hold='儘快出場';}
+  else{sig='⬇ 強烈賣出';cls='sell';pos='0%';sl='-3%';tp='N/A';hold='立即出場';}
+  const bp=bull.length?bull.join('；'):'部分指標尚可';
+  const bk=bear.length?bear.join('；'):'需留意整體風向';
+  const reason=cls==='buy'?`${bp}。多指標共振，進場時機相對佳。`:cls==='sell'?`${bk}。警訊出現，建議謹慎。`:`正面：${bp}；負面：${bk}。方向混合觀望。`;
+  const indNote={'半導體':'半導體受惠AI長線強，短線受美中科技戰影響。','AI相關':'AI概念估值高，需業績支撐。','金融保險':'升息尾聲，股息具吸引力。','生技醫療':'高波動，臨床數據為催化劑。','航運':'景氣循環，關注運費指數。'}[ind]||`${ind}需追蹤景氣動態。`;
+  const priceInfo=lastStockData&&lastStockData.code===sid?`\n即時股價：${lastStockData.close}元（${lastStockData.isUp?'+':''}${lastStockData.changePct}%）`:'';
+  const fullText=`【買賣建議】\n${sig.replace(/[⬆↑→↓⬇]\s*/,'')}\n\n【核心理由】\n${reason}${ext?'\n補充：'+ext:''}${priceInfo}\n\n【風險提示】\n${cls==='buy'?'注意RSI可能進高檔，分批布局嚴守停損。':cls==='sell'?'繼續惡化可能加速下跌，保留現金。':'等待更明確訊號再行動。'}\n\n【操作建議】\n- 建議倉位：${pos}\n- 停損點：${sl}\n- 目標獲利：${tp}\n- 持有期間：${hold}\n\n【產業觀察】\n${indNote}\n\n【總結】\n綜合評分 ${adj} 分，${adj>=65?'具備進場條件，嚴守停損為首要紀律。':'耐心等待訊號更明確後再行動。'}\n\n本分析僅供參考，投資有風險，請自行判斷。`;
+  return{score:adj,sig,cls,text:fullText,short:reason,isReal:false,pos,sl,tp,hold,
+    factors:[{n:'基本面・財報',v:Math.min(100,f+nx())},{n:'法人籌碼',v:Math.min(100,ins+nx())},{n:'新聞情緒',v:Math.min(100,s+nx())},{n:'技術分析',v:Math.min(100,t+nx())}]};
+}
+
+// ═══════════════════════════════════════
+// DISPLAY RESULT
+// ═══════════════════════════════════════
+function displayResult(r,sid,snm,isReal){
+  document.getElementById('r-stock').textContent=`${sid}　${snm}`;
+  document.getElementById('r-time').textContent=`分析時間：${new Date().toLocaleString('zh-TW')}`;
+  const rb=document.getElementById('r-badge');
+  rb.textContent=isReal?`🤖 ${MODEL}`:'⚙️ 進階模擬';
+  rb.className='ai-res-badge '+(isReal?'real':'demo');
+  document.getElementById('vsig').textContent=r.sig;
+  document.getElementById('vsig').className='vsig '+r.cls;
+  document.getElementById('vr').textContent=r.short;
+  const color=r.score>=65?'var(--red)':r.score>=50?'var(--gold)':'var(--green)';
+  document.getElementById('sc2').style.background=`conic-gradient(${color} ${r.score*3.6}deg,rgba(255,255,255,0.05) ${r.score*3.6}deg)`;
+  document.getElementById('sc2').style.boxShadow=`0 0 28px ${color}44`;
+  const ne=document.getElementById('sn');ne.style.color=color;let n=0;
+  const ni=setInterval(()=>{if(n>=r.score){clearInterval(ni);return;}n+=2;ne.textContent=Math.min(n,r.score);},18);
+  document.getElementById('fb').innerHTML=r.factors.map(f=>`<div class="fi"><div class="fr"><span class="fn">${f.n}</span><span class="fs">${f.v}</span></div><div class="bt"><div class="bf" data-w="${f.v}%"></div></div></div>`).join('');
+  setTimeout(()=>document.querySelectorAll('.bf').forEach(b=>b.style.width=b.dataset.w),100);
+  document.getElementById('ar').textContent=r.text;
+  document.getElementById('dg').innerHTML=`
+    <div class="di"><div class="dlbl">建議倉位</div><div class="dval wn">${r.pos}</div></div>
+    <div class="di"><div class="dlbl">停損點</div><div class="dval dn">${r.sl}</div></div>
+    <div class="di"><div class="dlbl">目標獲利</div><div class="dval up">${r.tp}</div></div>
+    <div class="di"><div class="dlbl">建議持有期</div><div class="dval">${r.hold}</div></div>`;
+  document.getElementById('rp').classList.add('show');
+}
+
+// ═══════════════════════════════════════
+// HISTORY
+// ═══════════════════════════════════════
+let allRecords=[];
+async function renderHistTable(){
+  const body=document.getElementById('histBody');
+  try{
+    allRecords=await dbGetAll();
+    const q=(document.getElementById('histSearch').value||'').toLowerCase();
+    let filtered=allRecords.filter(r=>{
+      const mq=!q||r.stockId.toLowerCase().includes(q)||(r.stockName||'').toLowerCase().includes(q);
+      const mf=currentFilter==='all'?true:currentFilter==='buy'?r.signalCls==='buy':currentFilter==='sell'?r.signalCls==='sell':currentFilter==='hold'?r.signalCls==='hold':currentFilter==='real'?r.isReal:true;
+      return mq&&mf;
+    });
+    if(!filtered.length){body.innerHTML=`<tr><td colspan="8" class="no-data">📭 無符合記錄</td></tr>`;return;}
+    body.innerHTML=filtered.map(r=>`<tr>
+      <td class="ht-stock">${esc(r.stockId)}</td><td>${esc(r.stockName||'—')}</td>
+      <td><span class="ht-sig ${esc(r.signalCls)}">${esc(r.signal)}</span></td>
+      <td class="ht-score">${esc(r.score)}分</td>
+      <td>${r.stockPrice?esc(r.stockPrice)+'元':'—'}</td>
+      <td><span class="ht-ai ${r.isReal?'real':'demo'}">${r.isReal?'Gemini':'模擬'}</span></td>
+      <td style="color:var(--dim);font-size:11px">${esc(r.timeStr||r.datetime?.slice(0,16)||'—')}</td>
+      <td><span class="ht-action" onclick="deleteRecord(${Number(r.id)})">刪除</span></td>
+    </tr>`).join('');
+  }catch(e){console.error(e);body.innerHTML=`<tr><td colspan="8" class="no-data" style="color:var(--red)">⚠️ 讀取失敗，請重新整理</td></tr>`;}
+}
+function setFilter(f,el){currentFilter=f;document.querySelectorAll('.flt').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderHistTable();}
+async function deleteRecord(id){try{await dbDelete(id);await renderHistTable();toast('記錄已刪除','info');}catch(e){toast('⚠️ 刪除失敗','err');}}
+async function clearAllHistory(){if(!confirm('確定清除全部記錄？'))return;try{await dbClear();await renderHistTable();toast('已清除','info');}catch(e){toast('⚠️ 清除失敗','err');}}
+async function exportCSV(){
+  try{
+    const data=await dbGetAll();
+    if(!data.length){toast('無資料','err');return;}
+    const h='代號,名稱,訊號,評分,股價,倉位,停損,目標,模式,時間\n';
+    const rows=data.map(r=>`${r.stockId},${r.stockName||''},${r.signal},${r.score},${r.stockPrice||''},${r.position||''},${r.stopLoss||''},${r.takeProfit||''},${r.isReal?'Gemini':'模擬'},${r.timeStr||''}`).join('\n');
+    const blob=new Blob(['\uFEFF'+h+rows],{type:'text/csv;charset=utf-8'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download=`quantmind_${new Date().toISOString().slice(0,10)}.csv`;a.click();
+    toast('✅ CSV 匯出成功','ok');
+  }catch(e){toast('⚠️ 匯出失敗：'+e.message,'err');}
+}
+
+// ═══════════════════════════════════════
+// STATS
+// ═══════════════════════════════════════
+async function renderStats(){
+  try{
+    const data=await dbGetAll();
+    const total=data.length,buyN=data.filter(r=>r.signalCls==='buy').length,sellN=data.filter(r=>r.signalCls==='sell').length,holdN=data.filter(r=>r.signalCls==='hold').length;
+    const avgScore=total?Math.round(data.reduce((a,r)=>a+r.score,0)/total):0;
+    document.getElementById('statsCards').innerHTML=`
+      <div class="stat-card"><div class="stat-num">${total}</div><div class="stat-lbl">總分析次數</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--red)">${buyN}</div><div class="stat-lbl">買入訊號</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--green)">${sellN}</div><div class="stat-lbl">賣出訊號</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--cyan)">${avgScore}</div><div class="stat-lbl">平均評分</div></div>`;
+    document.getElementById('signalChart').innerHTML=[{lbl:'買入',n:buyN,c:'var(--red)'},{lbl:'賣出',n:sellN,c:'var(--green)'},{lbl:'觀望',n:holdN,c:'var(--gold)'}]
+      .map(p=>`<div style="text-align:center"><div style="font-family:'Orbitron',monospace;font-size:28px;font-weight:700;color:${p.c}">${p.n}</div><div style="font-size:10px;color:var(--dim);margin-top:4px">${p.lbl}</div><div style="font-size:11px;color:${p.c};margin-top:2px">${total?Math.round(p.n/total*100):0}%</div></div>`)
+      .join('<div style="width:1px;background:var(--border);height:60px;align-self:center"></div>');
+    const recent=data.slice(0,30).reverse();
+    const max=Math.max(...recent.map(r=>r.score),1);
+    document.getElementById('scoreChart').innerHTML=recent.map(r=>{const h=Math.round((r.score/max)*56);const c=r.score>=65?'var(--red)':r.score>=50?'var(--gold)':'var(--green)';return`<div class="bar-chart-item" style="height:${h}px;background:${c};opacity:0.75" title="${r.stockId}: ${r.score}分"></div>`;}).join('');
+    const freq={};data.forEach(r=>{freq[r.stockId]=(freq[r.stockId]||0)+1;});
+    const top10=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,10);
+    const mf=top10[0]?.[1]||1;
+    document.getElementById('topStocks').innerHTML=top10.length?top10.map(([id,cnt])=>`<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><div style="font-family:'Orbitron',monospace;font-size:13px;color:white;width:55px">${id}</div><div style="flex:1;background:rgba(255,255,255,0.06);border-radius:3px;height:6px;overflow:hidden"><div style="width:${Math.round(cnt/mf*100)}%;height:100%;background:linear-gradient(90deg,var(--cyan),var(--cyan2));border-radius:3px;transition:width 1s"></div></div><div style="font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--cyan);width:30px;text-align:right">${cnt}</div></div>`).join(''):'<div class="no-data">尚無分析記錄</div>';
+  }catch(e){console.error(e);document.getElementById('statsCards').innerHTML=`<div class="stat-card" style="grid-column:span 4"><div class="stat-num" style="font-size:14px;color:var(--red)">⚠️ 載入失敗</div></div>`;}
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+(async()=>{
+  try{
+    await initDB();
+    if(KEY){showMasked(true);updateBadge(true);}
+    pickModel(MODEL,{'gemini-2.0-flash':'m1','gemini-1.5-flash':'m2','gemini-1.5-pro':'m3'}[MODEL]||'m1');
+    toast('🚀 QUANTMIND v5.0 已啟動','info');
+  }catch(e){console.error(e);toast('⚠️ 系統初始化失敗','err',6000);}
+})();
+</script>
+</body>
+</html>
